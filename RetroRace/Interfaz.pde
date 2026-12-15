@@ -30,7 +30,6 @@ class Interfaz {
       fill(120, 255, 170);
       text("INTERIOR!", 190, 74);
     }
-    // indicador de curva: muestra hacia dunde conviene doblar
     float c = curvaEn(dist);
     if (abs(c) > 0.12) {
       fill(120, 255, 170);

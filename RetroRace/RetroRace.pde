@@ -1,5 +1,5 @@
 // ============================================================
-//  RETRO RACE  ?  vista recta estable + 3 mapas + men? de pausa
+//  RETRO RACE  ?  vista recta estable + 3 mapas + menu de pausa
 //  Proyecto individual ? Diciembre 2026
 // ============================================================
 //  3 carreras de 4 vueltas en un circuito de 9000 unidades.

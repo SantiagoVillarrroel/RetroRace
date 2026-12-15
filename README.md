@@ -5,8 +5,9 @@ Juego retro de carreras hecho en **Processing 4.1.3** (modo Java). Proyecto indi
 ## Cómo jugar
 
 - **W**: acelerar.
-- **A / D**: mover el auto a izquierda y derecha.
+- **A** / D**: mover el auto a izquierda y derecha.
 - **P**: pausar / despausar.
+- **O**: Explicación del juego.
 - En el menú de pausa: **A / D** para elegir y **W** para confirmar:
   - Despausa
   - Reiniciar

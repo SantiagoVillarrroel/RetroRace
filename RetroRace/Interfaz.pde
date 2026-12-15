@@ -1,18 +1,9 @@
-// ============================================================
-//  Interfaz.pde ? clase que dibuja TODO lo que se ve en pantalla
-//  que no es la pista: HUD, menu, pausa, resultado, campe?n y
-//  scanlines. As? RetroRace.pde queda dedicado a la l?gica de
-//  carrera y es mucho mas corto y facil de leer.
-// ============================================================
-
 class Interfaz {
   String[] opciones = { "Despausa", "Reiniciar", "Empezar de nuevo de 0", "Salir" };
   int opcionPausa = 0;
-
   void mover(int delta) {
     opcionPausa = (opcionPausa + delta + opciones.length) % opciones.length;
   }
-
   void panel() {
     noStroke();
     fill(0, 0, 0, 205);
@@ -24,7 +15,6 @@ class Interfaz {
     noStroke();
     fill(0, 0, 0, 185);
     rect(BASE_W / 2, 46, BASE_W, 92);
-
     textAlign(LEFT, CENTER);
     textSize(16);
     fill(0, 229, 255);
@@ -87,7 +77,6 @@ class Interfaz {
     fill(200, 215, 235);
     textSize(14);
     text("A / D = elegir     W = confirmar     P = despausar", BASE_W / 2, BASE_H / 2 - 100);
-
     for (int i = 0; i < opciones.length; i++) {
       boolean sel = (i == opcionPausa);
       fill(sel ? color(255, 230, 0) : color(170, 190, 215));
@@ -149,7 +138,6 @@ class Interfaz {
     text("W      = acelerar (mantenelo para ganar velocidad)", 140, 205);
     text("P      = pausar la carrera", 140, 230);
     text("O      = abrir/cerrar esta ayuda desde el menu", 140, 255);
-
     fill(255, 230, 0);
     textSize(18);
     text("Objetivo:", 120, 295);
@@ -157,7 +145,6 @@ class Interfaz {
     textSize(16);
     text("Sos el auto P7 (celeste) y arrancas ultimo. Tenes que llegar primero", 140, 325);
     text("en 4 vueltas. Si tomas la parte INTERNA de la curva, avanzas mas.", 140, 350);
-
     fill(255, 230, 0);
     textSize(18);
     text("Las 3 carreras:", 120, 395);
@@ -167,13 +154,11 @@ class Interfaz {
     text("Carrera 2 - Desierto: los rivales te tapan y cuesta mas pasarlos.", 140, 450);
     text("Carrera 3 - Nieve: pista mas grande, rivales mas rapidos y dificiles.", 140, 475);
     text("Si ganas las 3 carreras, sos campeon.", 140, 505);
-
     textAlign(CENTER, CENTER);
     fill(255);
     textSize(18);
     text("Presiona cualquier tecla para volver al menu", BASE_W / 2, 585);
   }
-
   void dibujarScanlines() {
     stroke(0, 0, 0, 55);
     strokeWeight(2);

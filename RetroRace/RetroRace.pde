@@ -1,15 +1,15 @@
 // ============================================================
-//  RETRO RACE  —  vista recta estable + 3 mapas + menú de pausa
-//  Proyecto individual · Diciembre 2026
+//  RETRO RACE  ?  vista recta estable + 3 mapas + men? de pausa
+//  Proyecto individual ? Diciembre 2026
 // ============================================================
 //  3 carreras de 4 vueltas en un circuito de 9000 unidades.
 //  6 rivales con ritmos distintos que se van separando en la pista.
-//  Cada rival es un objeto de la clase Rival (pestaña Rival.pde).
+//  Cada rival es un objeto de la clase Rival (pesta?a Rival.pde).
 //  El entorno y el minimapa los dibuja la clase Mapa (Mapa.pde):
 //  la carretera es igual en todos, pero el mapa 2 es cuadrado,
-//  más grande y con otro paisaje (desierto).
-//  Los menús, el HUD y el menú de pausa viven en Interfaz.pde.
-//  Los rivales se dibujan del mismo tamaño que el auto del
+//  m?s grande y con otro paisaje (desierto).
+//  Los men?s, el HUD y el men? de pausa viven en Interfaz.pde.
+//  Los rivales se dibujan del mismo tama?o que el auto del
 //  jugador y en orden de lejos a cerca, sin capas parpadeantes.
 //  Controles: A / D = mover el auto, W = acelerar.
 // ============================================================
@@ -19,18 +19,24 @@ final int CORRIENDO = 1;
 final int ENTRECARRERA = 2;
 final int FINAL = 3;
 final int PAUSA = 4;
+final int AYUDA = 5;
 
 final int TOTAL_CARRERAS = 3;
 final int VUELTAS = 4;
 final int RIVALES = 6;
 final float CIRC = 9000;      // largo de una vuelta del circuito
-final float MAX_JUGADOR = 18.0; // solo 1,5 más que el máximo de los rivales
+final float MAX_JUGADOR = 18.0; // solo 1,5 m?s que el m?ximo de los rivales
 final float MAX_RIVAL = 16.5;   // techo de velocidad en la carrera 1 y 2
-final float MAX_RIVAL_C3 = 17.4; // techo en la carrera 3 (más rápidos)
+final float MAX_RIVAL_C3 = 17.4; // techo en la carrera 3 (m?s r?pidos)
 final float BONO_C3 = 0.8;      // base extra en la carrera 3
 final float HORIZONTE = 200;
 final float SEG = 70;         // alto de cada segmento de pista
 final int N_SEG = 16;
+final int BASE_W = 900;
+final int BASE_H = 700;
+float escPantalla = 1;
+float oxPantalla = 0;
+float oyPantalla = 0;
 
 int estado = MENU;
 int carrera = 1;
@@ -38,7 +44,8 @@ boolean ganoCarrera = false;
 int golpe = 0;
 int empuje = 0;
 int choqueFlash = 0;           // aviso visual cuando hay contacto
-String golpeTexto = "¡GOLPE!";  // cambia a ¡EMPUJÓN! en carreras 2 y 3
+String golpeTexto = "GOLPE!";  // cambia a EMPUJON en carreras 2 y 3
+int bonoCurvaFlash = 0;        // aviso cuando tom-s bien la curva
 
 float vel = 0;
 float turbo = 0;              // impulso que se va apagando
@@ -47,7 +54,7 @@ float xJugador = 0;           // -1 = izquierda, 1 = derecha
 
 Rival[] rivales = new Rival[RIVALES];   // objetos de la clase Rival
 Mapa mapa;                              // entorno + minimapa de la carrera
-Interfaz ui;                            // menús, HUD y pausa
+Interfaz ui;                            // men?s, HUD y pausa
 color[] colores = new color[RIVALES];
 int[] orden = new int[RIVALES];
 
@@ -56,12 +63,17 @@ boolean der = false;
 boolean ace = false;
 
 void setup() {
-  size(900, 700);
+  fullScreen();
+  surface.setTitle("Retro Race");
   noSmooth();
   PFont fuente = createFont("Courier New", 18);
   textFont(fuente);
   textAlign(CENTER, CENTER);
   rectMode(CENTER);
+  escPantalla = min(width / (float) BASE_W, height / (float) BASE_H);
+  oxPantalla = (width - BASE_W * escPantalla) / 2.0;
+  oyPantalla = (height - BASE_H * escPantalla) / 2.0;
+  noCursor();
 
   colores[0] = color(255, 46, 136);
   colores[1] = color(255, 180, 40);
@@ -79,7 +91,16 @@ void setup() {
 }
 
 void draw() {
-  background(8, 10, 20);
+  background(10, 12, 24); // fondo general
+
+  pushMatrix();
+  translate(oxPantalla, oyPantalla);
+  scale(escPantalla);
+  clip(0, 0, BASE_W, BASE_H); // evita que el fondo se salga del -rea del juego
+
+  noStroke();
+  fill(8, 10, 20);
+  rect(BASE_W / 2, BASE_H / 2, BASE_W, BASE_H);
 
   if (estado == CORRIENDO) {
     actualizarCarrera();
@@ -94,6 +115,8 @@ void draw() {
 
   if (estado == MENU) {
     ui.dibujarMenu();
+  } else if (estado == AYUDA) {
+    ui.dibujarAyuda();
   } else if (estado == PAUSA) {
     ui.dibujarPausa();
   } else if (estado == ENTRECARRERA) {
@@ -103,6 +126,8 @@ void draw() {
   }
 
   ui.dibujarScanlines();
+  noClip();
+  popMatrix();
 }
 
 // ---------------- Pausa ----------------
@@ -133,7 +158,7 @@ void ejecutarPausa() {
 }
 
 // ------------------------------------------------------------
-//  Lógica de carrera
+//  L?gica de carrera
 // ------------------------------------------------------------
 void iniciarCarrera() {
   vel = 4.5;    // largada lenta: vas ganando velocidad con W
@@ -143,10 +168,10 @@ void iniciarCarrera() {
   golpe = 0;
   empuje = 0;
   choqueFlash = 0;
-  golpeTexto = "¡GOLPE!";
+  golpeTexto = "GOLPE!";
   mapa = new Mapa(carrera);   // cada carrera usa su propio mapa
 
-  // Parrilla tipo carrera: el jugador siempre sale último (P7).
+  // Parrilla tipo carrera: el jugador siempre sale ?ltimo (P7).
   // Los bots ocupan P1..P6 con huecos distintos.
   for (int i = 0; i < RIVALES; i++) {
     rivales[i].reiniciar(320 - i * 45, dist, vel);   // 320, 275, 230, 185, 140, 95
@@ -155,7 +180,10 @@ void iniciarCarrera() {
 }
 
 // Distancia relativa FIRMADA dentro de la vuelta: va de -CIRC/2 a +CIRC/2.
-// Así un rival que te da una vuelta vuelve a aparecer por detrás y te pasa,
+// As? un rival que te da una vuelta vuelve a aparecer por detr?s y te pasa,
+// en vez de quedarse perdido 9000 unidades por delante.
+// Distancia relativa FIRMADA dentro de la vuelta: va de -CIRC/2 a +CIRC/2.
+// As- un rival que te da una vuelta vuelve a aparecer por detr-s y te pasa,
 // en vez de quedarse perdido 9000 unidades por delante.
 float relZ(float dRival, float dJugador) {
   float z = (dRival - dJugador) % CIRC;
@@ -164,26 +192,75 @@ float relZ(float dRival, float dJugador) {
   return z;
 }
 
+// Curva del circuito seg-n la distancia recorrida.
+// Devuelve un valor entre -1 y 1: positivo = curva hacia la derecha,
+// negativo = curva hacia la izquierda. 0 = recta.
+// Se usa para doblar la pista visualmente y para dar ventaja
+// al que toma la parte interna de la curva.
+float curvaEn(float d) {
+  float t = (d % CIRC) / CIRC * TWO_PI;
+  return 0.45 * sin(t) + 0.25 * sin(t * 2.0 + 0.8) + 0.10 * sin(t * 4.0);
+}
+
+// Centro lateral de la pista en pantalla para una profundidad z.
+// La curva se ve m-s adelante (z grande) y se acerca al jugador.
+float centroPista(float z) {
+  float d = dist + z;
+  float cLejos = curvaEn(d);
+  float cCerca = curvaEn(dist);
+  // mezcla: m-s curva en el horizonte, menos cerca del auto
+  float mezcla = constrain(map(z, 0, 1200, 0.15, 1.0), 0, 1);
+  float c = lerp(cCerca, cLejos, mezcla);
+  float centro = BASE_W / 2 + c * wDe(z) * 0.40;
+  // l-mite para que la ruta no se salga de la pantalla
+  float margen = wDe(z) + 40;
+  return constrain(centro, margen, BASE_W - margen);
+}
+
+// Lado interno de la curva actual (-1 izquierda, 1 derecha, 0 recta).
+float ladoInterior() {
+  float c = curvaEn(dist);
+  if (abs(c) < 0.08) return 0;
+  // en una curva hacia la derecha, el interior es la derecha
+  return (c > 0) ? 1 : -1;
+}
 void actualizarCarrera() {
   // A / D mueven el auto de lado
   if (izq) xJugador -= 0.022;
   if (der) xJugador += 0.022;
   xJugador = constrain(xJugador, -0.9, 0.9);
 
-  // W acelera DESPACIO: arrancás lento y vas ganando velocidad de a poco.
+  // Mec-nica pedida por el profe: doblar por la parte interna de la curva
+  // da una peque-a ventaja de avance. Si vas por afuera, perd-s un poco.
+  float curv = curvaEn(dist);
+  float interior = ladoInterior();
+  float bonusCurva = 0;
+  if (interior != 0 && abs(curv) > 0.12) {
+    float alineado = xJugador * interior; // positivo = del lado interno
+    if (alineado > 0.20) {
+      bonusCurva = 0.55 * abs(curv) * constrain(alineado, 0, 0.9);
+      if (frameCount % 20 == 0) bonoCurvaFlash = 18;
+    } else if (alineado < -0.25) {
+      bonusCurva = -0.25 * abs(curv) * constrain(-alineado, 0, 0.9);
+    }
+  }
+
+  // W acelera DESPACIO: arranc-s lento y vas ganando velocidad de a poco.
   // Sin W el auto baja suavemente. El turbo del empuje se apaga solo.
   if (ace) {
     vel += 0.055;
   } else {
     vel = max(vel - 0.035, 0);
   }
-  vel = min(vel, MAX_JUGADOR + turbo);
+  float tope = MAX_JUGADOR + turbo + bonusCurva;
+  vel = min(vel, max(4.0, tope));
   turbo = max(0, turbo - 0.03);
 
   dist += vel;
   if (golpe > 0) golpe--;
   if (empuje > 0) empuje--;
   if (choqueFlash > 0) choqueFlash--;
+  if (bonoCurvaFlash > 0) bonoCurvaFlash--;
 
   float meta = VUELTAS * CIRC;
   float maxRival = 0;
@@ -195,32 +272,32 @@ void actualizarCarrera() {
 
     float z = relZ(r.dist, dist);         // relativo a la vuelta, con vuelta dada
     float dx = abs(xJugador - r.x);
-    // Margen más ancho para que la colisión SÍ se sienta al chocar.
+    // Margen m?s ancho para que la colisi?n S? se sienta al chocar.
     if (dx < 0.34) {
-      // Un rival te choca DESDE ATRÁS. Solo cambia la velocidad:
+      // Un rival te choca DESDE ATR?S. Solo cambia la velocidad:
       // nunca se mueve dist, para que nadie aparezca de golpe.
       if (z >= -100 && z < 0 && empuje == 0) {
         if (carrera >= 2) {
           // Carreras 2 y 3: te quita velocidad para no dejarte pasar.
           vel = max(vel - 1.4, 0);
           turbo = 0;
-          golpeTexto = "¡EMPUJÓN!";
+          golpeTexto = "EMPUJON!";
         } else {
-          // Carrera 1: empujón hacia adelante con turbo.
+          // Carrera 1: empuj?n hacia adelante con turbo.
           vel = min(vel + 1.2, MAX_JUGADOR + 2.0);
           turbo = 2.0;
-          golpeTexto = "¡GOLPE!";
+          golpeTexto = "GOLPE!";
         }
         empuje = 30;
         choqueFlash = 20;
       }
-      // Vos lo chocás POR DETRÁS: él acelera un poco y vos perdés velocidad.
+      // Vos lo choc?s POR DETR?S: ?l acelera un poco y vos perd?s velocidad.
       // Sin saltos de distancia: hay que esquivarlo para pasarlo.
       else if (z >= 0 && z < 100 && r.puedeSerChocado()) {
         r.empujar();
         vel = max(vel * 0.86, 0);
         golpe = 20;
-        golpeTexto = "¡GOLPE!";
+        golpeTexto = "GOLPE!";
         choqueFlash = 20;
       }
     }
@@ -249,22 +326,22 @@ int puestoActual() {
 }
 
 // ------------------------------------------------------------
-//  Proyección SIN divisiones por cero:
-//  z siempre es >= 0, así que la vista nunca se bugea.
+//  Proyecci?n SIN divisiones por cero:
+//  z siempre es >= 0, as? que la vista nunca se bugea.
 // ------------------------------------------------------------
 float escala(float z) { return 1.0 / (1.0 + z * 0.012); }
-float yDe(float z) { return HORIZONTE + (height - HORIZONTE) * escala(z); }
+float yDe(float z) { return HORIZONTE + (BASE_H - HORIZONTE) * escala(z); }
 float wDe(float z) { return 40 + 330 * escala(z); }
-// El carril se calcula como fracción del ancho REAL de la pista en ese z.
-// Así ningún rival se sale del asfalto, ni cerca ni en el horizonte.
+// El carril se calcula como fracci?n del ancho REAL de la pista en ese z.
+// As? ning?n rival se sale del asfalto, ni cerca ni en el horizonte.
 float carrilX(float lane, float z) {
-  return width / 2 + lane * wDe(z) * 0.82;
+  return centroPista(z) + lane * wDe(z) * 0.82;
 }
 
 // ------------------------------------------------------------
 //  Dibujo del mundo
 // ------------------------------------------------------------
-// El paisaje lo elige la clase Mapa según la carrera.
+// El paisaje lo elige la clase Mapa seg?n la carrera.
 void dibujarCielo() {
   mapa.dibujarCielo();
 }
@@ -279,26 +356,29 @@ void dibujarBanda(float zCerca, float zLejano) {
 
   noStroke();
   fill(mapa.suelo(claro));   // verde en el mapa 1, arena en el mapa 2
-  quad(0, yL, width, yL, width, yC, 0, yC);
+  quad(0, yL, BASE_W, yL, BASE_W, yC, 0, yC);
+
+  float cC = centroPista(zCerca);
+  float cL = centroPista(zLejano);
 
   fill(mapa.borde(claro));   // bordes de la carretera: iguales en todos
-  quad(width / 2 - wL - 18, yL, width / 2 - wL, yL,
-       width / 2 - wC - 10, yC, width / 2 - wC, yC);
-  quad(width / 2 + wL, yL, width / 2 + wL + 18, yL,
-       width / 2 + wC + 10, yC, width / 2 + wC, yC);
+  quad(cL - wL - 18, yL, cL - wL, yL,
+       cC - wC - 10, yC, cC - wC, yC);
+  quad(cL + wL, yL, cL + wL + 18, yL,
+       cC + wC + 10, yC, cC + wC, yC);
 
   fill(mapa.asfalto(claro)); // asfalto: el mismo en todos los mapas
-  quad(width / 2 - wL, yL, width / 2 + wL, yL,
-       width / 2 + wC, yC, width / 2 - wC, yC);
+  quad(cL - wL, yL, cL + wL, yL,
+       cC + wC, yC, cC - wC, yC);
 
   if (claro) {
     fill(255, 230, 0);
-    quad(width / 2 - 5, yL, width / 2 + 5, yL,
-         width / 2 + 3, yC, width / 2 - 3, yC);
+    quad(cL - 5, yL, cL + 5, yL,
+         cC + 3, yC, cC - 3, yC);
   }
 
   // La carretera es la misma, pero cada mapa deja sus detalles:
-  // arena en el desierto, hielo y nieve en la montaña.
+  // arena en el desierto, hielo y nieve en la monta?a.
   mapa.dibujarDetalles(zCerca, zLejano);
 }
 
@@ -310,15 +390,15 @@ void dibujarPista() {
   for (int j = N_SEG; j >= 1; j--) {
     dibujarBanda((j - 1) * SEG + off, j * SEG + off);
   }
-  // Esta última banda tapa siempre el borde inferior de la pantalla.
+  // Esta ?ltima banda tapa siempre el borde inferior de la pantalla.
   dibujarBanda(0, off);
 
   // La misma meta del minimapa, ahora dibujada en la pista principal.
   dibujarLineaMeta();
 }
 
-// Dibuja la línea de meta a cuadros sobre el asfalto cuando se acerca.
-// Está a CIRC unidades de distancia: se ve una vez por vuelta, igual que
+// Dibuja la l?nea de meta a cuadros sobre el asfalto cuando se acerca.
+// Est? a CIRC unidades de distancia: se ve una vez por vuelta, igual que
 // el cuadrito amarillo del minimapa.
 void dibujarLineaMeta() {
   float z = CIRC - (dist % CIRC);
@@ -330,6 +410,8 @@ void dibujarLineaMeta() {
   float yL = yDe(zL);
   float wC = wDe(zC);
   float wL = wDe(zL);
+  float cC = centroPista(zC);
+  float cL = centroPista(zL);
 
   noStroke();
   int cols = 10;
@@ -341,38 +423,40 @@ void dibujarLineaMeta() {
     float yb = yDe(zb);
     float wa = wDe(za);
     float wb = wDe(zb);
+    float ca = centroPista(za);
+    float cb = centroPista(zb);
     for (int c = 0; c < cols; c++) {
       float u0 = -1 + 2 * c / (float) cols;
       float u1 = -1 + 2 * (c + 1) / (float) cols;
       fill((r + c) % 2 == 0 ? color(255) : color(12, 12, 18));
-      quad(width / 2 + u0 * wa, ya, width / 2 + u1 * wa, ya,
-           width / 2 + u1 * wb, yb, width / 2 + u0 * wb, yb);
+      quad(ca + u0 * wa, ya, ca + u1 * wa, ya,
+           cb + u1 * wb, yb, cb + u0 * wb, yb);
     }
   }
 
   // Bordes amarillos para que se distinga de las bandas de la pista.
   stroke(255, 230, 0);
   strokeWeight(2);
-  line(width / 2 - wL, yL, width / 2 - wC, yC);
-  line(width / 2 + wL, yL, width / 2 + wC, yC);
+  line(cL - wL, yL, cC - wC, yC);
+  line(cL + wL, yL, cC + wC, yC);
 
   if (z < 700) {
     noStroke();
     fill(255, 230, 0);
     textAlign(CENTER, CENTER);
     textSize(16);
-    text("META", width / 2, yL - 16);
+    text("META", cL, yL - 16);
   }
 }
 
 void dibujarRivales() {
   // Distancia relativa de cada rival DENTRO de la vuelta (puede ser negativa
-  // si viene por detrás después de darte una vuelta).
+  // si viene por detr?s despu?s de darte una vuelta).
   float[] zR = new float[RIVALES];
   for (int i = 0; i < RIVALES; i++) zR[i] = relZ(rivales[i].dist, dist);
 
-  // Ordenar de lejos a cerca: se dibuja primero el más lejano (z grande)
-  // y al final el más cercano (z chico o negativo).
+  // Ordenar de lejos a cerca: se dibuja primero el m?s lejano (z grande)
+  // y al final el m?s cercano (z chico o negativo).
   for (int a = 0; a < RIVALES; a++) orden[a] = a;
   for (int a = 0; a < RIVALES; a++) {
     for (int b = a + 1; b < RIVALES; b++) {
@@ -409,8 +493,8 @@ void dibujarAutoChico(float x, float y, float f, color c) {
 }
 
 void dibujarJugador() {
-  float x = width / 2 + xJugador * wDe(0) * 0.82;
-  float y = height - 95;
+  float x = carrilX(xJugador, 0);
+  float y = BASE_H - 95;
   noStroke();
   fill(0, 0, 0, 140);
   rect(x + 5, y + 7, 66, 98);
@@ -425,8 +509,8 @@ void dibujarJugador() {
 }
 
 // ------------------------------------------------------------
-//  El minimapa lo dibuja la clase Mapa: círculo, cuadrado o
-//  hexágono según la carrera. Todo lo demás (HUD y pantallas)
+//  El minimapa lo dibuja la clase Mapa: c?rculo, cuadrado o
+//  hex?gono seg?n la carrera. Todo lo dem?s (HUD y pantallas)
 //  vive en la clase Interfaz (Interfaz.pde).
 // ------------------------------------------------------------
 void dibujarMinimapa() {
@@ -437,14 +521,26 @@ void dibujarMinimapa() {
 //  Teclado
 // ------------------------------------------------------------
 void keyPressed() {
-  // P abre/cierra el menú de pausa desde la carrera.
+  // P abre/cierra el men- de pausa desde la carrera.
   if (key == 'p' || key == 'P') {
     if (estado == CORRIENDO) pausar();
     else if (estado == PAUSA) despausar();
     return;
   }
 
-  // En la pausa, A/D eligen opción y W confirma. El auto no se mueve.
+  // O abre/cierra la ayuda desde el men-.
+  if (key == 'o' || key == 'O') {
+    if (estado == MENU) { estado = AYUDA; return; }
+    if (estado == AYUDA) { estado = MENU; return; }
+  }
+
+  // En la ayuda, cualquier tecla vuelve al men-.
+  if (estado == AYUDA) {
+    estado = MENU;
+    return;
+  }
+
+  // En la pausa, A/D eligen opci-n y W confirma. El auto no se mueve.
   if (estado == PAUSA) {
     if (key == 'a' || key == 'A') ui.mover(-1);
     if (key == 'd' || key == 'D') ui.mover(1);

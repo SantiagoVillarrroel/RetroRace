@@ -1,15 +1,15 @@
 // ============================================================
-//  Rival.pde — clase de cada auto controlado por la computadora
+//  Rival.pde ? clase de cada auto controlado por la computadora
 //  Cada objeto guarda su distancia, velocidad, carril, color y
-//  su propio enfriamiento de choque. Así el sketch principal
-//  queda más corto y fácil de leer.
-//  Importante: ningún choque cambia dist directamente. Todo se
+//  su propio enfriamiento de choque. As? el sketch principal
+//  queda m?s corto y f?cil de leer.
+//  Importante: ning?n choque cambia dist directamente. Todo se
 //  hace con velocidad y con movimientos laterales suaves, para
 //  que los autos nunca "teletransporten".
 // ============================================================
 
 class Rival {
-  int id;             // 0 = P1 (el más rápido), 5 = P6
+  int id;             // 0 = P1 (el mas rapido), 5 = P6
   float dist;         // distancia total recorrida
   float vel;          // velocidad actual del bot
   float x;            // carril dentro de la carretera (-0.85 a 0.85)
@@ -47,7 +47,7 @@ class Rival {
 
   // Velocidad que quiere llevar el bot. Carrera 1 y 2: techo 16,5.
   // Carrera 3: base +0,8 y techo 17,4. En carreras 2 y 3, solo
-  // cuando la ola de bloqueo está activa ajusta el ritmo para quedarse
+  // cuando la ola de bloqueo est? activa ajusta el ritmo para quedarse
   // apenas por delante. El resto del tiempo corre a su ritmo y se puede
   // pasar. Nunca salta de distancia.
   float velocidadObjetivo(float distJugador, float velJugador) {
@@ -85,7 +85,7 @@ class Rival {
   }
 
   // Avanza un frame. La velocidad y el carril se acercan al objetivo
-  // con un límite por frame: no hay saltos, el jugador puede esquivar.
+  // con un limite por frame: no hay saltos, el jugador puede esquivar.
   void actualizar(float distJugador, float velJugador) {
     float objetivoX = carrilObjetivo(distJugador);
     x += constrain(objetivoX - x, -0.018, 0.018);
@@ -99,7 +99,7 @@ class Rival {
     if (golpe > 0) golpe--;
   }
 
-  // El jugador lo chocó por detrás: acelera un poco para no dejarlo
+  // El jugador lo choc? por detras: acelera un poco para no dejarlo
   // pasar, pero sin sumar distancia (nadie se teletransporta).
   void empujar() {
     vel = min(vel + 0.6, topeVelocidad());
@@ -110,7 +110,7 @@ class Rival {
     return golpe == 0;
   }
 
-  // Dibuja el auto en la vista principal (z negativo = viene por detrás).
+  // Dibuja el auto en la vista principal (z negativo = viene por detr?s).
   void dibujar(float z) {
     float zDraw = max(z, -40);
     float f = 0.75 + 0.25 * escala(zDraw);

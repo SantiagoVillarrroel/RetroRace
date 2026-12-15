@@ -1,13 +1,13 @@
 // ============================================================
-//  Mapa.pde — clase que define el ENTORNO y el minimapa.
+//  Mapa.pde ? clase que define el ENTORNO y el minimapa.
 //  Cada carrera crea su propio objeto Mapa. La carretera es la
-//  misma en todos (asfalto, bordes, línea central y meta): lo
+//  misma en todos (asfalto, bordes, l?nea central y meta): lo
 //  que cambia es el paisaje, la forma del minimapa y los deta-
 //  lles que caen sobre el asfalto.
 //
-//  Mapa 1 = clásico, minimapa CIRCULAR verde (el original).
-//  Mapa 2 = desierto, minimapa CUADRADO y más grande, con arena.
-//  Mapa 3 = nieve, minimapa HEXAGONAL y el más grande, con hielo.
+//  Mapa 1 = cl?sico, minimapa CIRCULAR verde (el original).
+//  Mapa 2 = desierto, minimapa CUADRADO y m?s grande, con arena.
+//  Mapa 3 = nieve, minimapa HEXAGONAL y el m?s grande, con hielo.
 // ============================================================
 
 final int FORMA_CIRCULO  = 0;
@@ -19,7 +19,7 @@ class Mapa {
   int forma;             // FORMA_CIRCULO, FORMA_CUADRADO o FORMA_HEXAGONO
   float mx, my;          // centro del minimapa
   float caja;            // lado del panel negro del minimapa
-  float tam;             // radio / semilado / radio del hexágono
+  float tam;             // radio / semilado / radio del hex?gono
 
   color cieloTop, cieloBottom, sol;
   color monte1, monte2;
@@ -35,18 +35,18 @@ class Mapa {
     else configurarClasico();
   }
 
-  // ---------------- Mapa 1 (clásico) ----------------
+  // ---------------- Mapa 1 (cl?sico) ----------------
   void configurarClasico() {
     forma = FORMA_CIRCULO;
-    mx = width - 95;
-    my = height - 95;
+    mx = BASE_W - 95;
+    my = BASE_H - 95;
     caja = 155;
     tam = 58;
 
     cieloTop = color(12, 20, 45);
     cieloBottom = color(240, 150, 90);
     sol = color(255, 220, 90, 220);
-    solX = width / 2 + 170;
+    solX = BASE_W / 2 + 170;
     solY = HORIZONTE - 45;
     solR = 80;
 
@@ -63,17 +63,17 @@ class Mapa {
   // ---------------- Mapa 2: desierto cuadrado ----------------
   void configurarDesierto() {
     forma = FORMA_CUADRADO;
-    mx = width - 125;
-    my = height - 125;
-    caja = 200;            // más grande que el mapa 1
+    mx = BASE_W - 125;
+    my = BASE_H - 125;
+    caja = 200;            // m-s grande que el mapa 1
     tam = 74;
 
     cieloTop = color(52, 18, 58);
     cieloBottom = color(255, 170, 70);
     sol = color(255, 240, 150, 235);
-    solX = width / 2 - 190;
-    solY = HORIZONTE - 28;
-    solR = 110;
+    solX = BASE_W / 2 + 210;  // sol a la derecha, despejado (no detr-s de monta-as)
+    solY = HORIZONTE - 55;
+    solR = 95;
 
     monte1 = color(158, 72, 58);
     monte2 = color(112, 44, 46);
@@ -89,15 +89,15 @@ class Mapa {
   // ---------------- Mapa 3: nieve hexagonal ----------------
   void configurarNieve() {
     forma = FORMA_HEXAGONO;
-    mx = width - 148;      // se corre más para que entre el panel mayor
-    my = height - 148;
-    caja = 244;            // el más grande de los tres
-    tam = 94;              // radio del hexágono
+    mx = BASE_W - 148;      // se corre m?s para que entre el panel mayor
+    my = BASE_H - 148;
+    caja = 244;            // el m?s grande de los tres
+    tam = 94;              // radio del hex?gono
 
     cieloTop = color(8, 16, 46);
     cieloBottom = color(96, 140, 190);
     sol = color(232, 242, 255, 235);   // luna
-    solX = width / 2 + 210;
+    solX = BASE_W / 2 + 210;
     solY = HORIZONTE - 62;
     solR = 74;
 
@@ -125,7 +125,7 @@ class Mapa {
       fill(lerp(red(cieloTop), red(cieloBottom), t),
            lerp(green(cieloTop), green(cieloBottom), t),
            lerp(blue(cieloTop), blue(cieloBottom), t));
-      rect(width / 2, y, width, 2);
+      rect(BASE_W / 2, y, BASE_W, 2);
     }
 
     if (id == 3) {
@@ -137,13 +137,13 @@ class Mapa {
       ellipse(solX - 12, solY + 12, solR * 0.13, solR * 0.13);
       fill(255, 255, 255, 190);
       for (int i = 0; i < 42; i++) {
-        float sx = (i * 137) % 900;
+        float sx = (i * 137) % BASE_W;
         float sy = (i * 61) % 150;
         ellipse(sx, sy, 2, 2);
       }
       fill(255, 255, 255, 150);
       for (int i = 0; i < 30; i++) {
-        float sx = (i * 97 + frameCount * 0.6) % 900;
+        float sx = (i * 97 + frameCount * 0.6) % BASE_W;
         float sy = (i * 43 + frameCount * 1.3) % 200;
         ellipse(sx, sy, 3, 3);
       }
@@ -156,11 +156,13 @@ class Mapa {
       fill(sol);
       ellipse(solX, solY, solR, solR);
       if (forma == FORMA_CUADRADO) {
-        mesa(0, 250, 62);
-        mesa(290, 190, 44);
-        mesa(650, 230, 74);
-        cactus(165, HORIZONTE, 36);
-        cactus(775, HORIZONTE, 30);
+        // monta-as a la izquierda/centro; el sol queda despejado a la derecha
+        mesa(-20, 260, 70);
+        mesa(210, 220, 55);
+        mesa(430, 170, 40);
+        cactus(140, HORIZONTE, 36);
+        cactus(360, HORIZONTE, 28);
+        cactus(760, HORIZONTE, 32);
       } else {
         fill(monte1);
         triangle(0, HORIZONTE, 140, HORIZONTE - 70, 300, HORIZONTE);
@@ -209,34 +211,145 @@ class Mapa {
   }
 
   // ---------------- Detalles sobre la carretera ----------------
-  // Se llaman por cada banda, así que se desplazan con la pista.
+  // Se llaman por cada banda, as- que se desplazan con la pista.
+  // Tambi-n dibuja objetos al costado (arbustos/casas/carteles)
+  // para que se entienda mejor la perspectiva y la velocidad.
   void dibujarDetalles(float zC, float zL) {
     int k = int((zC + zL) * 0.5 / SEG);
     float y = (yDe(zC) + yDe(zL)) * 0.5;
     float w = (wDe(zC) + wDe(zL)) * 0.5;
+    float c = centroPista((zC + zL) * 0.5);
+    float f = constrain(w / 140.0, 0.08, 1.6);
     noStroke();
 
-    if (id == 2) {
+    if (id == 1) {
+      // Pasto/arbolitos al costado para dar sensaci-n de profundidad.
+      if (k % 2 == 0) {
+        arbusto(c - w - 42 * f, y, f, color(28, 110, 48));
+        arbusto(c + w + 42 * f, y, f, color(22, 95, 42));
+      }
+      // Un molino de vez en cuando (sin casas).
+      if (k % 9 == 2) {
+        molino(c - w - 95 * f, y, f);
+      }
+      if (k % 11 == 6) {
+        molino(c + w + 95 * f, y, f);
+      }
+    } else if (id == 2) {
       // Manchas de arena arrastradas sobre el asfalto.
       fill(216, 180, 112, 125);
       for (int i = 0; i < 3; i++) {
         float u = -0.62 + i * 0.58 + 0.18 * sin(k * 1.7 + i * 2.1);
-        float px = width / 2 + u * w * 0.82;
+        float px = c + u * w * 0.82;
         float py = y + 9 * sin(k * 0.9 + i);
         float s = 7 + 7 * abs(sin(k * 0.5 + i));
-        ellipse(px, py, s * 2.4, s);
+        ellipse(px, py, s * 2.4 * f, s * f);
+      }
+      if (k % 3 == 0) {
+        roca(c - w - 38 * f, y, f);
+      }
+      if (k % 4 == 2) {
+        roca(c + w + 38 * f, y, f);
+      }
+      if (k % 6 == 1) {
+        cartel(c + w + 90 * f, y, f);
       }
     } else if (id == 3) {
       // Placas de hielo sobre el asfalto y bancos de nieve en los bordes.
       fill(176, 224, 255, 95);
       for (int i = 0; i < 2; i++) {
         float u = -0.48 + i * 0.9 + 0.22 * sin(k * 1.3 + i * 2.7);
-        ellipse(width / 2 + u * w * 0.82, y + 6 * sin(k + i), 28, 10);
+        ellipse(c + u * w * 0.82, y + 6 * sin(k + i), 28 * f, 10 * f);
       }
       fill(244, 250, 255, 225);
-      ellipse(width / 2 - w * 1.06, y, 16, 7);
-      ellipse(width / 2 + w * 1.06, y, 16, 7);
+      ellipse(c - w * 1.06, y, 16 * f, 7 * f);
+      ellipse(c + w * 1.06, y, 16 * f, 7 * f);
+      if (k % 2 == 0) {
+        pinoCostado(c - w - 45 * f, y, f);
+      }
+      if (k % 3 == 1) {
+        pinoCostado(c + w + 45 * f, y, f);
+      }
+      if (k % 6 == 4) {
+        casa(c - w - 100 * f, y, f, color(210, 225, 240), color(120, 80, 90));
+      }
     }
+  }
+
+  // Objetos de costado: ayudan a percibir perspectiva y velocidad.
+  void arbusto(float x, float y, float f, color col) {
+    noStroke();
+    fill(col);
+    ellipse(x, y, 26 * f, 16 * f);
+    ellipse(x - 8 * f, y + 2 * f, 16 * f, 11 * f);
+    ellipse(x + 8 * f, y + 2 * f, 16 * f, 11 * f);
+  }
+
+  void casa(float x, float y, float f, color pared, color techo) {
+    float wCasa = 34 * f;
+    float hCasa = 24 * f;
+    noStroke();
+    fill(pared);
+    rect(x, y - hCasa * 0.35, wCasa, hCasa * 0.7);
+    fill(techo);
+    triangle(x - wCasa * 0.6, y - hCasa * 0.7, x, y - hCasa * 1.25, x + wCasa * 0.6, y - hCasa * 0.7);
+    fill(255, 240, 150);
+    rect(x, y - hCasa * 0.25, wCasa * 0.22, hCasa * 0.22);
+  }
+
+  void roca(float x, float y, float f) {
+    noStroke();
+    fill(150, 120, 90);
+    ellipse(x, y, 24 * f, 12 * f);
+    fill(170, 140, 110);
+    ellipse(x - 4 * f, y - 2 * f, 12 * f, 7 * f);
+  }
+
+  void cartel(float x, float y, float f) {
+    noStroke();
+    fill(120, 90, 60);
+    rect(x, y - 18 * f, 4 * f, 36 * f);
+    fill(255, 230, 80);
+    rect(x, y - 34 * f, 26 * f, 14 * f);
+    fill(40);
+    textAlign(CENTER, CENTER);
+    textSize(max(6, 7 * f));
+    text("!", x, y - 34 * f);
+  }
+
+  void pinoCostado(float x, float y, float f) {
+    noStroke();
+    fill(70, 45, 30);
+    rect(x, y - 10 * f, 6 * f, 20 * f);
+    fill(34, 90, 70);
+    triangle(x, y - 44 * f, x - 16 * f, y - 10 * f, x + 16 * f, y - 10 * f);
+    fill(230, 245, 255);
+    triangle(x, y - 44 * f, x - 8 * f, y - 28 * f, x + 8 * f, y - 28 * f);
+  }
+
+  void molino(float x, float y, float f) {
+    float h = 52 * f;
+    float wM = 18 * f;
+    noStroke();
+    // torre
+    fill(235, 225, 200);
+    quad(x - wM*0.6, y, x + wM*0.6, y, x + wM*0.35, y - h, x - wM*0.35, y - h);
+    // techo
+    fill(170, 70, 60);
+    triangle(x - wM*0.55, y - h, x + wM*0.55, y - h, x, y - h - 14*f);
+    // puerta
+    fill(90, 60, 40);
+    rect(x, y - 7*f, 6*f, 14*f);
+    // aspas
+    stroke(245, 240, 230);
+    strokeWeight(max(1, 2*f));
+    float cy = y - h + 2*f;
+    float r = 18*f;
+    line(x - r, cy, x + r, cy);
+    line(x, cy - r, x, cy + r);
+    noStroke();
+    fill(90, 60, 40);
+    ellipse(x, cy, 4*f, 4*f);
   }
 
   // ---------------- Minimapa ----------------
@@ -315,7 +428,7 @@ class Mapa {
 
   // Convierte el avance dentro de la vuelta (0..1) en un punto del mapa.
   // Siempre empieza arriba al medio y va en sentido horario, recorriendo
-  // el perímetro a velocidad uniforme (sin frenos en las esquinas).
+  // el per?metro a velocidad uniforme (sin frenos en las esquinas).
   float[] punto(float t, float r) {
     float u = (((t % 1.0) + 1.0) % 1.0);
 
@@ -335,8 +448,8 @@ class Mapa {
       return new float[] { x, y };
     }
 
-    // Hexágono: 6 lados de longitud r, empezando en el punto medio del
-    // borde superior. 0.5r + 5r + 0.5r = 6r de perímetro.
+    // Hex?gono: 6 lados de longitud r, empezando en el punto medio del
+    // borde superior. 0.5r + 5r + 0.5r = 6r de per?metro.
     float h = r * 0.8660254;
     float d = u * 6 * r;
     float x, y, q;
@@ -348,5 +461,7 @@ class Mapa {
     else if (d < 5.5 * r)  { q = (d - 4.5 * r) / r;      x = lerp(-r, -0.5 * r, q); y = lerp(0, -h, q); }
     else                   { q = (d - 5.5 * r) / (0.5 * r); x = lerp(-0.5 * r, 0, q); y = -h; }
     return new float[] { x, y };
+  }
+}
   }
 }

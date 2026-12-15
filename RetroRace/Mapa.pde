@@ -19,7 +19,7 @@ class Mapa {
     else if (id == 3) configurarNieve();
     else configurarClasico();
   }
-  // ---------------- Mapa 1 (cl?sico) ----------------
+  // ---------------- Mapa 1 (clasico) ----------------
   void configurarClasico() {
     forma = FORMA_CIRCULO;
     mx = BASE_W - 95;

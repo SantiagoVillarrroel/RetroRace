@@ -52,7 +52,7 @@ estable: la proyección nunca divide por cero y la pista no parpadea.
 | `D` | Mover el auto a la derecha |
 | `W` | Acelerar (al soltarla, frena) |
 | `P` | Pausa (pausas el juego) |
-| `O` | Acelerar (explicación del juego dentro del juego) |
+| `O` | Explicación (explicación del juego dentro del juego) |
 
 W también arranca, pasa de carrera, reintenta y reinicia.
 
